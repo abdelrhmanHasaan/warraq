@@ -1,0 +1,893 @@
+{
+ "summary": {
+  "questions": 30,
+  "answerable": 26,
+  "unanswerable": 4,
+  "hit1": 22,
+  "hit5": 22,
+  "answer_correct": 7,
+  "answered_on_answerable": 11,
+  "refused_on_answerable": 15,
+  "refused_unanswerable": 4,
+  "false_answers": 0,
+  "numeric_answerable": 10,
+  "numeric_correct": 1,
+  "text_answerable": 16,
+  "text_correct": 6,
+  "hit1_pct": 84.6,
+  "hit5_pct": 84.6,
+  "answer_pct": 26.9,
+  "refusal_pct": 100.0
+ },
+ "normalisation": {
+  "answerable": 26,
+  "with": {
+   "hit1": 22,
+   "hit5": 23
+  },
+  "without": {
+   "hit1": 18,
+   "hit5": 23
+  },
+  "examples": [
+   {
+    "query": "ما مدة عقد الصيانه؟",
+    "with_normalisation": 8,
+    "without": 5
+   },
+   {
+    "query": "كم يوم اجازه سنويه؟",
+    "with_normalisation": 8,
+    "without": 7
+   }
+  ],
+  "summary_ar": "بالتطبيع 22/26 · بدونه 18/26"
+ },
+ "corpus": {
+  "documents": 10,
+  "pages": 12,
+  "lines": 125,
+  "ocr_pages": 12,
+  "native_pages": 0,
+  "mean_ocr_conf": 82.1,
+  "tokens": 787,
+  "failed_documents": 0,
+  "db_bytes": 131072
+ },
+ "items": [
+  {
+   "id": "q01",
+   "q": "ما مدة عقد الصيانة؟",
+   "type": "answerable",
+   "numeric": false,
+   "expected": {
+    "doc": "aqd-siyana",
+    "page": 1,
+    "gold": "ثمانية عشر شهرًا"
+   },
+   "answered": true,
+   "refused": false,
+   "reason": null,
+   "confidence": "low",
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": true,
+   "coverage": 0.716,
+   "top": {
+    "doc": 1,
+    "page": 1,
+    "title": "أبرم هذا العقد في يوم الثلاثاء الموافق, ٠١‏ مارس ٠١71‏ بين شركة النيل للصناعات الغذائية,"
+   },
+   "answer": "المادة الأولى: يلتزم الطرف الثاني بصيانة خطوط الإنتاج الثلاثة صيانة دورية كل ستة أسابيع, .وبتوفير قطع الغيار الأصلية .المادة الثانية: مدة العقد ثمانية عشر شهرًا تبدأ من تاريخ التوقيع وتنتهي في ٠١‏ سبتمبر /ا7١ ٠/7‏",
+   "missing": []
+  },
+  {
+   "id": "q02",
+   "q": "كم قيمة عقد الصيانة؟",
+   "type": "answerable",
+   "numeric": true,
+   "expected": {
+    "doc": "aqd-siyana",
+    "page": 1,
+    "gold": "٤٨٠٠٠"
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": false,
+   "hit5": false,
+   "answer_ok": false,
+   "coverage": 0.641,
+   "top": {
+    "doc": 7,
+    "page": 2,
+    "title": "تقرير الميزانية السنوية لعام ٠١٠١71‏"
+   },
+   "answer": "يوصي التقرير بمراجعة عقد الصيانة قبل ٠٠١‏ يونيو ٠١10/‏ لتفادي غرامة التأخير.",
+   "missing": [
+    "قيمه"
+   ]
+  },
+  {
+   "id": "q03",
+   "q": "ما نسبة غرامة التأخير في العقد؟",
+   "type": "answerable",
+   "numeric": true,
+   "expected": {
+    "doc": "aqd-siyana",
+    "page": 2,
+    "gold": "٢٪"
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": false,
+   "hit5": false,
+   "answer_ok": false,
+   "coverage": 0.655,
+   "top": {
+    "doc": 7,
+    "page": 2,
+    "title": "تقرير الميزانية السنوية لعام ٠١٠١71‏"
+   },
+   "answer": "يوصي التقرير بمراجعة عقد الصيانة قبل ٠٠١‏ يونيو ٠١10/‏ لتفادي غرامة التأخير.",
+   "missing": [
+    "نسبه"
+   ]
+  },
+  {
+   "id": "q04",
+   "q": "كم يوم إشعار لإنهاء العقد؟",
+   "type": "answerable",
+   "numeric": false,
+   "expected": {
+    "doc": "aqd-siyana",
+    "page": 2,
+    "gold": "ثلاثين يومًا"
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": false,
+   "hit5": false,
+   "answer_ok": false,
+   "coverage": 0.463,
+   "top": {
+    "doc": 1,
+    "page": 1,
+    "title": "أبرم هذا العقد في يوم الثلاثاء الموافق, ٠١‏ مارس ٠١71‏ بين شركة النيل للصناعات الغذائية,"
+   },
+   "answer": "المادة الخامسة: يجوز لأي طرف إنهاء العقد بإشعار كتابي قبل sg: GS‏ على أن تُسدد",
+   "missing": [
+    "يوم",
+    "اشعار"
+   ]
+  },
+  {
+   "id": "q05",
+   "q": "أين تُسوّى الخلافات بين الطرفين؟",
+   "type": "answerable",
+   "numeric": false,
+   "expected": {
+    "doc": "aqd-siyana",
+    "page": 2,
+    "gold": "مركز التحكيم في القاهرة"
+   },
+   "answered": true,
+   "refused": false,
+   "reason": null,
+   "confidence": "high",
+   "hit1": false,
+   "hit5": false,
+   "answer_ok": true,
+   "coverage": 1.0,
+   "top": {
+    "doc": 1,
+    "page": 1,
+    "title": "أبرم هذا العقد في يوم الثلاثاء الموافق, ٠١‏ مارس ٠١71‏ بين شركة النيل للصناعات الغذائية,"
+   },
+   "answer": "المادة الخامسة: يجوز لأي طرف إنهاء العقد بإشعار كتابي قبل sg: GS‏ على أن تُسدد .الأعمال المنفذة حتى تاريخ الإنهاء .المادة السادسة: تُسوّى الخلافات ودياً. فإن تعذر ذلك يُحال النزاع إلى مركز التحكيم في القاهرة",
+   "missing": []
+  },
+  {
+   "id": "q06",
+   "q": "كم يوم إجازة سنوية يستحق الموظف؟",
+   "type": "answerable",
+   "numeric": true,
+   "expected": {
+    "doc": "laiha-ijazat",
+    "page": 1,
+    "gold": "٢١ يوم"
+   },
+   "answered": true,
+   "refused": false,
+   "reason": null,
+   "confidence": "high",
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": false,
+   "coverage": 1.0,
+   "top": {
+    "doc": 4,
+    "page": 1,
+    "title": "لائحة الإجازات ومواعيد العمل"
+   },
+   "answer": "يستحق الموظف 7١‏ يوم عمل إجازة سنوية مدفوعة الأجر بعد إتمام سنة الخدمة, ولا يجوز ترحيل أكثر من ١‏ أيام",
+   "missing": []
+  },
+  {
+   "id": "q07",
+   "q": "كم يومًا تُصرف الإجازة المرضية كاملة؟",
+   "type": "answerable",
+   "numeric": true,
+   "expected": {
+    "doc": "laiha-ijazat",
+    "page": 1,
+    "gold": "٣٠"
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": false,
+   "coverage": 0.745,
+   "top": {
+    "doc": 4,
+    "page": 1,
+    "title": "لائحة الإجازات ومواعيد العمل"
+   },
+   "answer": "تُمنح الإجازة المرضية بعد تقديم تقرير طبى معتمد, وتُصرف كاملة عن أول ٠١‏ يوماء ثم بنسبة هلا حتى 1١‏ يومًا.",
+   "missing": [
+    "تصرف"
+   ]
+  },
+  {
+   "id": "q08",
+   "q": "ما مدة إجازة الوضع؟",
+   "type": "answerable",
+   "numeric": true,
+   "expected": {
+    "doc": "laiha-ijazat",
+    "page": 1,
+    "gold": "٩٠ يوم"
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": false,
+   "coverage": 0.656,
+   "top": {
+    "doc": 4,
+    "page": 1,
+    "title": "لائحة الإجازات ومواعيد العمل"
+   },
+   "answer": "تتحقق الموظفة من استحقاق إجازة الوضع ٠١‏ يومًاء وثحسب بعدها إجازة إرضاع ساعة يوميًا لمدة عامين.",
+   "missing": [
+    "مده"
+   ]
+  },
+  {
+   "id": "q09",
+   "q": "متى يبدأ العمل ومتى ينتهي؟",
+   "type": "answerable",
+   "numeric": true,
+   "expected": {
+    "doc": "laiha-ijazat",
+    "page": 2,
+    "gold": "٨:٣٠"
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": false,
+   "coverage": 0.441,
+   "top": {
+    "doc": 4,
+    "page": 2,
+    "title": "لائحة الإجازات ومواعيد العمل"
+   },
+   "answer": "يبدأ العمل الساعة 8:1١‏ صباحًا وينتهي ١:؟‏ عصرّا, من الأحد إلى الخميس, ويُعد التأخير أكثر من ١5‏ دقيقة خصمًا",
+   "missing": [
+    "ومتي",
+    "ينتهي"
+   ]
+  },
+  {
+   "id": "q10",
+   "q": "كم يومًا يُسمح بالعمل عن بُعد أسبوعيًا؟",
+   "type": "answerable",
+   "numeric": true,
+   "expected": {
+    "doc": "laiha-ijazat",
+    "page": 2,
+    "gold": "يومين"
+   },
+   "answered": true,
+   "refused": false,
+   "reason": null,
+   "confidence": "medium",
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": true,
+   "coverage": 0.823,
+   "top": {
+    "doc": 4,
+    "page": 2,
+    "title": "لائحة الإجازات ومواعيد العمل"
+   },
+   "answer": "يُسمح بالعمل عن بُعد يومين أسبوعيًا بموافقة المدير المباشر, على أن يحضر الموظف اجتماع القسم الأسبوعي.",
+   "missing": []
+  },
+  {
+   "id": "q11",
+   "q": "من هو المورد المعتمد للورق؟",
+   "type": "answerable",
+   "numeric": false,
+   "expected": {
+    "doc": "mahdar-ijtima",
+    "page": 1,
+    "gold": "شركة الأمل للورق"
+   },
+   "answered": true,
+   "refused": false,
+   "reason": null,
+   "confidence": "high",
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": true,
+   "coverage": 1.0,
+   "top": {
+    "doc": 5,
+    "page": 1,
+    "title": "محضر اجتماع لجنة المشتريات"
+   },
+   "answer": "القرار الأول: اعتماد شركة الأمل للورق موردًا معتمدًا لمدة سنة, بعد مقارنة ثلاثة عروض أسعار.",
+   "missing": []
+  },
+  {
+   "id": "q12",
+   "q": "لماذا أُجّل قرار تجديد عقد الطباعة؟",
+   "type": "answerable",
+   "numeric": false,
+   "expected": {
+    "doc": "mahdar-ijtima",
+    "page": 1,
+    "gold": "تقرير الجودة"
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": false,
+   "coverage": 0.753,
+   "top": {
+    "doc": 5,
+    "page": 1,
+    "title": "محضر اجتماع لجنة المشتريات"
+   },
+   "answer": "القرار الثاني: تأجيل قرار تجديد عقد الطباعة حتى ورود تقرير الجودة من إدارة الإنتاج.",
+   "missing": [
+    "اجل"
+   ]
+  },
+  {
+   "id": "q13",
+   "q": "من كلّفت اللجنة بمراجعة شرط غرامة التأخير؟",
+   "type": "answerable",
+   "numeric": false,
+   "expected": {
+    "doc": "mahdar-ijtima",
+    "page": 1,
+    "gold": "الإدارة القانونية"
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": false,
+   "coverage": 0.615,
+   "top": {
+    "doc": 5,
+    "page": 1,
+    "title": "محضر اجتماع لجنة المشتريات"
+   },
+   "answer": "القرار الثالث: تكليف الإدارة القانونية بمراجعة شرط غرامة التأخير في عقد الصيانة قبل التجديد.",
+   "missing": [
+    "كلفت",
+    "الجنه"
+   ]
+  },
+  {
+   "id": "q14",
+   "q": "ما تشخيص المريض؟",
+   "type": "answerable",
+   "numeric": false,
+   "expected": {
+    "doc": "takrir-tibbi",
+    "page": 1,
+    "gold": "التهاب في الفقرات القطنية"
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": false,
+   "coverage": 0.462,
+   "top": {
+    "doc": 10,
+    "page": 1,
+    "title": "الشكوى: ألم متكرر في أسفل الظهر منذ ثلاثة أسابيع, يزداد بعد الجلوس الطويل."
+   },
+   "answer": "المريض: أحمد سيد إبراهيم, 40 سنة, رقم الملف 7886",
+   "missing": [
+    "تشخيص"
+   ]
+  },
+  {
+   "id": "q15",
+   "q": "كم مرة يتناول المريض الدواء يوميًا؟",
+   "type": "answerable",
+   "numeric": false,
+   "expected": {
+    "doc": "takrir-tibbi",
+    "page": 1,
+    "gold": "مرتين"
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": false,
+   "coverage": 0.364,
+   "top": {
+    "doc": 10,
+    "page": 1,
+    "title": "الشكوى: ألم متكرر في أسفل الظهر منذ ثلاثة أسابيع, يزداد بعد الجلوس الطويل."
+   },
+   "answer": "العلاج: دواء مضاد للالتهاب مرتين يوميًا بعد الأكل لمدة عشرة أيام, مع جلسات علاج طبيعي مرتين أسبوعيًا.",
+   "missing": [
+    "مره",
+    "يتناول",
+    "المريض"
+   ]
+  },
+  {
+   "id": "q16",
+   "q": "متى تكون المتابعة بعد العلاج؟",
+   "type": "answerable",
+   "numeric": false,
+   "expected": {
+    "doc": "takrir-tibbi",
+    "page": 1,
+    "gold": "بعد أسبوعين"
+   },
+   "answered": true,
+   "refused": false,
+   "reason": null,
+   "confidence": "high",
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": true,
+   "coverage": 1.0,
+   "top": {
+    "doc": 10,
+    "page": 1,
+    "title": "الشكوى: ألم متكرر في أسفل الظهر منذ ثلاثة أسابيع, يزداد بعد الجلوس الطويل."
+   },
+   "answer": "العلاج: دواء مضاد للالتهاب مرتين يوميًا بعد الأكل لمدة عشرة أيام, مع جلسات علاج طبيعي مرتين أسبوعيًا. المتابعة: بعد أسبوعين: مع تحليل صورة دم كاملة قبل العودة.",
+   "missing": []
+  },
+  {
+   "id": "q17",
+   "q": "ما اسم مقدم طلب ترخيص الإعلان؟",
+   "type": "answerable",
+   "numeric": false,
+   "expected": {
+    "doc": "namudhaj-baladi",
+    "page": 1,
+    "gold": "محمود عبد الرحمن"
+   },
+   "answered": true,
+   "refused": false,
+   "reason": null,
+   "confidence": "high",
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": true,
+   "coverage": 1.0,
+   "top": {
+    "doc": 9,
+    "page": 1,
+    "title": "نموذج طلب ترخيص إعلان"
+   },
+   "answer": "نموذج طلب ترخيص إعلان — اسم مقدم الطلب محمود عبد الرحمن",
+   "missing": []
+  },
+  {
+   "id": "q18",
+   "q": "ما نوع الإعلان المطلوب ترخيصه؟",
+   "type": "answerable",
+   "numeric": false,
+   "expected": {
+    "doc": "namudhaj-baladi",
+    "page": 1,
+    "gold": "لوحة إعلانية مضيئة"
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": false,
+   "coverage": 0.468,
+   "top": {
+    "doc": 9,
+    "page": 1,
+    "title": "نموذج طلب ترخيص إعلان"
+   },
+   "answer": "نوع الإعلان لوحة إعلانية مضيئة",
+   "missing": [
+    "المطلوب",
+    "ترخيصه"
+   ]
+  },
+  {
+   "id": "q19",
+   "q": "بشأن ماذا كان خطاب إدارة الشؤون الهندسية؟",
+   "type": "answerable",
+   "numeric": false,
+   "expected": {
+    "doc": "khatab-rasmi",
+    "page": 1,
+    "gold": "إنشاء مبنى الأمانة العامة"
+   },
+   "answered": true,
+   "refused": false,
+   "reason": null,
+   "confidence": "high",
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": true,
+   "coverage": 1.0,
+   "top": {
+    "doc": 3,
+    "page": 1,
+    "title": "خطاب إلى إدارة الشؤون الهندسية"
+   },
+   "answer": "خطاب إلى إدارة الشؤون الهندسية السيد الأستاذ رئيس الإدارة المركزية, تحية طيبة وبعد, بالإشارة إلى كتابكم رقم 21١‏ لسنة ٠١١7‏ بشأن إنشاء مبنى الأمانة العامة, نفيدكم بأن الإدارة وافقت على إبرام عقد",
+   "missing": []
+  },
+  {
+   "id": "q20",
+   "q": "ما اسم المسؤول عن الاتصال بالمقاول؟",
+   "type": "answerable",
+   "numeric": false,
+   "expected": {
+    "doc": "khatab-rasmi",
+    "page": 1,
+    "gold": "مسؤول الاتصال"
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": false,
+   "coverage": 0.744,
+   "top": {
+    "doc": 3,
+    "page": 1,
+    "title": "خطاب إلى إدارة الشؤون الهندسية"
+   },
+   "answer": "أولا: أصل المستندات الخاصة بالأمانة الفنية. ثانيًا: مسؤول الاتصال بالمقاول. ثالنًا: تأمين المسؤولية المدنية.",
+   "missing": [
+    "اسم"
+   ]
+  },
+  {
+   "id": "q21",
+   "q": "كم بلغت قيمة المخزون في مخزن الجيزة؟",
+   "type": "answerable",
+   "numeric": true,
+   "expected": {
+    "doc": "makhzoon-giza",
+    "page": 1,
+    "gold": "٢٦٥٠٠٠"
+   },
+   "answered": true,
+   "refused": false,
+   "reason": null,
+   "confidence": "low",
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": false,
+   "coverage": 0.612,
+   "top": {
+    "doc": 6,
+    "page": 1,
+    "title": "أجري الجرد بتاريخ ١١‏ يونيو 71٠ل‏ بحضور أمين المخزن ومراجع الحسابات."
+   },
+   "answer": "كشف جرد المخزون -- مخزن الجيزة",
+   "missing": []
+  },
+  {
+   "id": "q22",
+   "q": "في أي صنف سُجلت فروق في الجرد؟",
+   "type": "answerable",
+   "numeric": false,
+   "expected": {
+    "doc": "makhzoon-giza",
+    "page": 1,
+    "gold": "الكرتون"
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": false,
+   "coverage": 0.491,
+   "top": {
+    "doc": 6,
+    "page": 1,
+    "title": "أجري الجرد بتاريخ ١١‏ يونيو 71٠ل‏ بحضور أمين المخزن ومراجع الحسابات."
+   },
+   "answer": "بلغت قيمة المخزون \"10٠٠١‏ جنيه, وسشجلت فروق قدرها ١١‏ وحدة في صنف الكرتون تحتاج مراجعة",
+   "missing": [
+    "سجلت",
+    "الجرد"
+   ]
+  },
+  {
+   "id": "q23",
+   "q": "ما إجمالي الإيرادات في الميزانية؟",
+   "type": "answerable",
+   "numeric": true,
+   "expected": {
+    "doc": "mizaniya-2026",
+    "page": 1,
+    "gold": "١٢٥٠٠٠٠"
+   },
+   "answered": true,
+   "refused": false,
+   "reason": null,
+   "confidence": "low",
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": false,
+   "coverage": 0.647,
+   "top": {
+    "doc": 7,
+    "page": 1,
+    "title": "تقرير الميزانية السنوية لعام ٠١٠١71‏"
+   },
+   "answer": "بلغ إجمالي الإيرادات جنيه مصري, بزيادة قدرها 18“ عن العام السابق, بينما بلغت المصروفات التشغيلية",
+   "missing": []
+  },
+  {
+   "id": "q24",
+   "q": "لماذا ارتفعت مصروفات النقل؟",
+   "type": "answerable",
+   "numeric": false,
+   "expected": {
+    "doc": "mizaniya-2026",
+    "page": 2,
+    "gold": "أسعار الوقود"
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": false,
+   "coverage": 0.632,
+   "top": {
+    "doc": 7,
+    "page": 2,
+    "title": "تقرير الميزانية السنوية لعام ٠١٠١71‏"
+   },
+   "answer": "|أثقسه وفات النقل بنسبة ١‏ بسبب زيادة أسعار الوقود. في حين انخفضت مصروفات الطباعة",
+   "missing": [
+    "ارتفعت"
+   ]
+  },
+  {
+   "id": "q25",
+   "q": "كم بلغ صافي الربح؟",
+   "type": "answerable",
+   "numeric": true,
+   "expected": {
+    "doc": "mizaniya-2026",
+    "page": 2,
+    "gold": "٤٢٠٠٠٠"
+   },
+   "answered": true,
+   "refused": false,
+   "reason": null,
+   "confidence": "high",
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": false,
+   "coverage": 1.0,
+   "top": {
+    "doc": 7,
+    "page": 2,
+    "title": "تقرير الميزانية السنوية لعام ٠١٠١71‏"
+   },
+   "answer": "بلغ صافي الربح 41٠٠٠١‏ جنيه, وتم تحويل ٠‏ منه إلى احتياطي النقد الأجنبي بالبنك المركزي.",
+   "missing": []
+  },
+  {
+   "id": "q26",
+   "q": "ما اسم العميل في الفاتورة رقم ١٠٤٢؟",
+   "type": "answerable",
+   "numeric": false,
+   "expected": {
+    "doc": "fatura-1042",
+    "page": 1,
+    "gold": "الدلتا للتجارة"
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": true,
+   "hit5": true,
+   "answer_ok": false,
+   "coverage": 0.559,
+   "top": {
+    "doc": 2,
+    "page": 1,
+    "title": "فاتورة مبيعات رقم ٠١237‏"
+   },
+   "answer": "فاتورة مبيعات رقم ٠١237‏ العميل: شركة الدلتا للتجارة. التاريخ: 0 يوليو .٠١71‏ رقم الضريبة: 175-001",
+   "missing": [
+    "اسم",
+    "1042"
+   ]
+  },
+  {
+   "id": "q27",
+   "q": "ما هي سياسة الشركة في بيع الأصول الثابتة؟",
+   "type": "unanswerable",
+   "numeric": false,
+   "expected": {
+    "doc": "",
+    "page": 0,
+    "gold": ""
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": false,
+   "hit5": false,
+   "answer_ok": false,
+   "coverage": 0.152,
+   "top": {
+    "doc": 2,
+    "page": 1,
+    "title": "فاتورة مبيعات رقم ٠١237‏"
+   },
+   "answer": "العميل: شركة الدلتا للتجارة. التاريخ: 0 يوليو .٠١71‏ رقم الضريبة: 175-001",
+   "missing": [
+    "سياسه",
+    "بيع",
+    "الاصول",
+    "الثابته"
+   ]
+  },
+  {
+   "id": "q28",
+   "q": "متى تأسست شركة النيل للصناعات الغذائية؟",
+   "type": "unanswerable",
+   "numeric": false,
+   "expected": {
+    "doc": "",
+    "page": 0,
+    "gold": ""
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": false,
+   "hit5": false,
+   "answer_ok": false,
+   "coverage": 0.767,
+   "top": {
+    "doc": 1,
+    "page": 1,
+    "title": "أبرم هذا العقد في يوم الثلاثاء الموافق, ٠١‏ مارس ٠١71‏ بين شركة النيل للصناعات الغذائية,"
+   },
+   "answer": "أبرم هذا العقد في يوم الثلاثاء الموافق, ٠١‏ مارس ٠١71‏ بين شركة النيل للصناعات الغذائية,",
+   "missing": [
+    "تاست"
+   ]
+  },
+  {
+   "id": "q29",
+   "q": "كم عدد فروع الشركة خارج مصر؟",
+   "type": "unanswerable",
+   "numeric": false,
+   "expected": {
+    "doc": "",
+    "page": 0,
+    "gold": ""
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": false,
+   "hit5": false,
+   "answer_ok": false,
+   "coverage": 0.152,
+   "top": {
+    "doc": 2,
+    "page": 1,
+    "title": "فاتورة مبيعات رقم ٠١237‏"
+   },
+   "answer": "العميل: شركة الدلتا للتجارة. التاريخ: 0 يوليو .٠١71‏ رقم الضريبة: 175-001",
+   "missing": [
+    "عد",
+    "فروع",
+    "خارج",
+    "مصر"
+   ]
+  },
+  {
+   "id": "q30",
+   "q": "ما اسم محامي الشركة الذي وقّع العقد؟",
+   "type": "unanswerable",
+   "numeric": false,
+   "expected": {
+    "doc": "",
+    "page": 0,
+    "gold": ""
+   },
+   "answered": false,
+   "refused": true,
+   "reason": "rarest_term_missing",
+   "confidence": null,
+   "hit1": false,
+   "hit5": false,
+   "answer_ok": false,
+   "coverage": 0.299,
+   "top": {
+    "doc": 1,
+    "page": 1,
+    "title": "أبرم هذا العقد في يوم الثلاثاء الموافق, ٠١‏ مارس ٠١71‏ بين شركة النيل للصناعات الغذائية,"
+   },
+   "answer": "أبرم هذا العقد في يوم الثلاثاء الموافق, ٠١‏ مارس ٠١71‏ بين شركة النيل للصناعات الغذائية,",
+   "missing": [
+    "اسم",
+    "محامي",
+    "وقع"
+   ]
+  }
+ ]
+}

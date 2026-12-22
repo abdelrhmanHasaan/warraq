@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورّاق — كيف يُقرأ المستند</title>
+<style>
+  :root{--ink:#ece7dd;--muted:#8e9aa6;--amber:#d9a441;--teal:#4fd1c5;--red:#e2685f;--line:rgba(255,255,255,.10)}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#080a0d;color:var(--ink);
+    font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;overflow:hidden}
+  #stage{position:fixed;inset:0;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:16px;padding:18px 30px;z-index:3}
+  .mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:700;
+    background:linear-gradient(160deg,rgba(217,164,65,.95),rgba(217,164,65,.35));color:#1a1206;font-size:21px}
+  h1{font-size:17px;margin:0;font-weight:700}
+  header p{margin:0;font-size:11.5px;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+  .metrics{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .m{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.02)}
+  .m b{color:var(--ink)}
+  .m.hot{border-color:rgba(217,164,65,.45);color:var(--amber)}
+  .m.teal{border-color:rgba(79,209,197,.4);color:var(--teal)}
+  main{flex:1;position:relative;min-height:0}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .rail{position:absolute;inset-inline-start:26px;top:50%;transform:translateY(-50%);
+    display:flex;flex-direction:column;gap:16px;z-index:2}
+  .st{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);opacity:.5;
+    transition:opacity .4s,color .4s}
+  .st.on{opacity:1;color:var(--ink)}
+  .st i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22);transition:.4s}
+  .st.on i{background:var(--amber);box-shadow:0 0 12px rgba(217,164,65,.8)}
+  footer{display:flex;align-items:center;gap:18px;padding:14px 30px 22px;z-index:3}
+  #caption{font-size:14px;color:var(--ink);min-height:22px;flex:1}
+  #caption small{color:var(--muted);font-size:11.5px;font-family:ui-monospace,Menlo,monospace;
+    display:block;margin-top:2px}
+  .ticks{display:flex;gap:6px}
+  .ticks i{width:22px;height:3px;border-radius:2px;background:rgba(255,255,255,.14);transition:.3s}
+  .ticks i.on{background:var(--amber)}
+  button.ctl{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:9px;
+    padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}
+  button.ctl:hover{border-color:var(--amber);color:var(--amber)}
+  .back{font-size:11.5px;color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line)}
+  .back:hover{color:var(--amber)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <div class="mark">و</div>
+    <div>
+      <h1>كيف يقرأ ورّاق صفحةً واحدة</h1>
+      <p>page → OCR → index → question → citation</p>
+    </div>
+    <div class="metrics" id="metrics"></div>
+    <a class="back" href="/">التطبيق ↗</a>
+  </header>
+  <main>
+    <canvas id="cv"></canvas>
+    <div class="rail" id="rail"></div>
+  </main>
+  <footer>
+    <div id="caption"></div>
+    <div class="ticks" id="ticks"></div>
+    <button class="ctl" id="replay">إعادة</button>
+    <button class="ctl" id="pause">إيقاف</button>
+  </footer>
+</div>
+<script>
+'use strict';
+const W = 1280, H = 720;
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let dpr = Math.min(2, window.devicePixelRatio || 1);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------------------------------------------------------- real data */
+const S = { documents: 0, pages: 0, lines: 0, tokens: 0, conf: 0,
+            hit1: null, answer: null, refused: null, questions: null, delta: null };
+
+async function loadData() {
+  try {
+    const r = await fetch('/api/stats').then(x => x.json());
+    S.documents = r.documents || 0; S.pages = r.pages || 0; S.lines = r.lines || 0;
+    S.tokens = r.tokens || 0; S.conf = r.mean_ocr_conf || 0;
+    if (r.evaluation) {
+      S.hit1 = r.evaluation.hit1_pct; S.answer = r.evaluation.answer_pct;
+      S.refused = r.evaluation.refused_unanswerable; S.questions = r.evaluation.questions;
+    }
+    if (r.normalisation_delta) S.delta = r.normalisation_delta;
+  } catch (e) { }
+  const m = (label, val, cls) => '<span class="m ' + (cls || '') + '">' + label + ' <b>' + val + '</b></span>';
+  document.getElementById('metrics').innerHTML = [
+    m('مستندات', S.documents), m('صفحات', S.pages), m('أسطر', S.lines),
+    m('ثقة القراءة', S.conf + '%', 'hot'),
+    S.hit1 !== null ? m('إصابة الاسترجاع@1', S.hit1 + '%', 'teal') : '',
+    S.answer !== null ? m('إجابات صحيحة', S.answer + '%', 'teal') : ''
+  ].join('');
+}
+
+/* ------------------------------------------------------------------ content */
+const DOC_TITLE = 'لائحة الإجازات ومواعيد العمل';
+const LINES = [
+  'لائحة الإجازات ومواعيد العمل',
+  'يستحق الموظف ٢١ يوم عمل إجازة سنوية مدفوعة الأجر',
+  'بعد إتمام سنة الخدمة، ولا يجوز ترحيل أكثر من ٧ أيام',
+  'تُمنح الإجازة المرضية بعد تقديم تقرير طبي معتمد',
+  'وتُصرف كاملة عن أول ٣٠ يومًا ثم بنسبة ٧٥٪',
+  'يبدأ العمل الساعة ٨:٣٠ صباحًا وينتهي ٤:٣٠ عصرًا',
+  'ويُعد التأخير أكثر من ١٥ دقيقة خصمًا من الرصيد',
+  'تُقدَّم طلبات الإجازة إلكترونيًا قبل خمسة أيام'
+];
+const QUESTION = 'كم يوم إجازة سنوية للموظف؟';
+const ANSWER = 'يستحق الموظف ٢١ يوم عمل إجازة سنوية مدفوعة الأجر';
+const ANSWER_LINE = 1;
+const CONFS = [96, 91, 88, 93, 74, 90, 86, 92];
+
+const PAGE = { x: 704, y: 54, w: 496, h: 446 };
+const GRID = { x: 92, y: 96, cols: 22, rows: 11, cw: 20, ch: 18, gap: 4 };
+
+/* ------------------------------------------------------------------ helpers */
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const clamp01 = t => Math.max(0, Math.min(1, t));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+function fit() {
+  const r = cv.getBoundingClientRect();
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(r.width * dpr);
+  cv.height = Math.round(r.height * dpr);
+  const s = Math.min(r.width / W, r.height / H);
+  ctx.setTransform(dpr * s, 0, 0, dpr * s, (r.width - W * s) * dpr / 2, (r.height - H * s) * dpr / 2);
+}
+window.addEventListener('resize', fit);
+
+const FONT_AR = (px, weight) => (weight || 400) + ' ' + px + 'px "Noto Naskh Arabic","Noto Sans Arabic",serif';
+const FONT_MONO = px => px + 'px ui-monospace,Menlo,monospace';
+
+const lineBoxes = [];
+function measure() {
+  ctx.save();
+  ctx.font = FONT_AR(17);
+  lineBoxes.length = 0;
+  const padX = 32, top = PAGE.y + 66, step = 40;
+  LINES.forEach((ln, i) => {
+    const w = Math.min(ctx.measureText(ln).width, PAGE.w - padX * 2);
+    const y = top + i * step;
+    lineBoxes.push({ i, text: ln, x: PAGE.x + PAGE.w - padX - w, y: y - 17, w, h: 25,
+                     right: PAGE.x + PAGE.w - padX });
+  });
+  ctx.restore();
+}
+
+/* ------------------------------------------------------------------- acts */
+const ACTS = [
+  { t: 0, title: 'صفحة تدخل', note: 'PDF أو صورة · لا شيء يخرج من الجهاز' },
+  { t: 1400, title: 'تُقرأ سطرًا سطرًا', note: 'Tesseract · عربي + إنجليزي · ثقة لكل سطر' },
+  { t: 4200, title: 'يدخل الفهرس', note: 'FTS5 · تطبيع عربي · سطر واحد = موضع على الصفحة' },
+  { t: 7000, title: 'سؤال', note: 'تُطبَّع كلمات السؤال بنفس القواعد' },
+  { t: 9000, title: 'الاسترجاع يضيق', note: 'BM25 ثم تغطية الكلمات الموزونة' },
+  { t: 11600, title: 'الإحالة تهبط على السطر', note: 'مستند · صفحة · سطر · إطار' },
+  { t: 14200, title: 'أرقام حقيقية', note: 'من الفهرس والتقييم المحلي' }
+];
+const TOTAL = 16600;
+
+const rail = document.getElementById('rail');
+rail.innerHTML = ['إدخال', 'قراءة', 'فهرسة', 'استرجاع', 'إحالة']
+  .map(s => '<div class="st"><i></i>' + s + '</div>').join('');
+const stages = Array.from(rail.children);
+const ticks = document.getElementById('ticks');
+ticks.innerHTML = ACTS.map(() => '<i></i>').join('');
+const tickEls = Array.from(ticks.children);
+
+/* ------------------------------------------------------------------- draw */
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawPage(appear) {
+  const p = PAGE;
+  ctx.save();
+  ctx.globalAlpha = appear;
+  ctx.translate(lerp(70, 0, appear), 0);
+  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+  ctx.fillStyle = '#f3ede1';
+  roundRect(p.x, p.y, p.w, p.h, 10); ctx.fill();
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.fillStyle = 'rgba(20,16,10,.12)';
+  ctx.fillRect(p.x + 34, p.y + 52, p.w - 68, 1);
+  ctx.fillStyle = '#1b1710';
+  ctx.font = FONT_AR(20, 700);
+  ctx.direction = 'rtl'; ctx.textAlign = 'right';
+  ctx.fillText(DOC_TITLE, p.x + p.w - 34, p.y + 42);
+  ctx.font = FONT_AR(17);
+  LINES.forEach((ln, i) => {
+    if (i === 0) return;
+    const b = lineBoxes[i];
+    ctx.globalAlpha = appear * 0.95;
+    ctx.fillStyle = '#221d15';
+    ctx.fillText(ln, b.right, b.y + 18);
+  });
+  ctx.globalAlpha = appear;
+  ctx.restore();
+}
+
+function drawScanBeam(k) {
+  const p = PAGE;
+  const y = lerp(p.y + 20, p.y + p.h - 20, k);
+  const g = ctx.createLinearGradient(0, y - 40, 0, y + 40);
+  g.addColorStop(0, 'rgba(79,209,197,0)');
+  g.addColorStop(.5, 'rgba(79,209,197,.28)');
+  g.addColorStop(1, 'rgba(79,209,197,0)');
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  ctx.fillStyle = g;
+  ctx.fillRect(p.x + 2, y - 40, p.w - 4, 80);
+  ctx.restore();
+}
+
+function drawOcrBoxes(k) {
+  lineBoxes.forEach((b, i) => {
+    if (i === 0) return;
+    const local = clamp01((k * LINES.length - (i - 1)) / 1.6);
+    if (local <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = local * .95;
+    const low = CONFS[i] < 80;
+    ctx.strokeStyle = low ? 'rgba(226,104,95,.85)' : 'rgba(79,209,197,.75)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 3]);
+    ctx.strokeRect(b.x - 6, b.y - 3, b.w + 12, b.h + 2);
+    ctx.setLineDash([]);
+    ctx.font = FONT_MONO(9.5);
+    ctx.textAlign = 'left'; ctx.direction = 'ltr';
+    ctx.fillStyle = low ? 'rgba(226,104,95,.95)' : 'rgba(79,209,197,.9)';
+    ctx.fillText(String(CONFS[i]), b.x - 6, b.y - 7);
+    ctx.restore();
+  });
+}
+
+function gridCell(i) {
+  const c = i % GRID.cols, r = Math.floor(i / GRID.cols);
+  return { x: GRID.x + c * (GRID.cw + GRID.gap), y: GRID.y + r * (GRID.ch + GRID.gap) };
+}
+
+function drawGrid(fill, matchSet, dim) {
+  const total = GRID.cols * GRID.rows;
+  for (let i = 0; i < total; i++) {
+    const c = gridCell(i);
+    const on = i < fill * total;
+    let alpha = on ? .9 : .12;
+    let col = on ? 'rgba(217,164,65,.55)' : 'rgba(255,255,255,.06)';
+    if (matchSet && matchSet.has(i)) { col = 'rgba(79,209,197,.95)'; alpha = 1; }
+    else if (dim && on) { col = 'rgba(217,164,65,.30)'; alpha = .6; }
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = col;
+    ctx.fillRect(c.x, c.y, GRID.cw, GRID.ch);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawFlight(k) {
+  lineBoxes.forEach((b, i) => {
+    if (i === 0) return;
+    const local = clamp01(k * 1.35 - i * 0.06);
+    if (local <= 0 || local >= 1) return;
+    const target = gridCell(i * 5);
+    const x = lerp(b.x, target.x, easeInOut(local));
+    const y = lerp(b.y, target.y, easeInOut(local));
+    ctx.globalAlpha = 1 - local * .8;
+    ctx.fillStyle = 'rgba(217,164,65,.8)';
+    ctx.fillRect(x, y, lerp(b.w * .2, GRID.cw, local), 2);
+  });
+  ctx.globalAlpha = 1;
+}
+
+function drawQuestion(t, k) {
+  const w = 600, h = 52, x = (W - w) / 2, y = 520;
+  ctx.save();
+  ctx.globalAlpha = clamp01(k * 3);
+  ctx.fillStyle = 'rgba(255,255,255,.05)';
+  roundRect(x, y, w, h, 12); ctx.fill();
+  ctx.strokeStyle = 'rgba(217,164,65,.5)'; ctx.lineWidth = 1; ctx.stroke();
+  const chars = Math.floor(clamp01(k * 1.15) * QUESTION.length);
+  const shown = QUESTION.slice(0, chars);
+  ctx.direction = 'rtl'; ctx.textAlign = 'right';
+  ctx.font = FONT_AR(21);
+  ctx.fillStyle = '#ece7dd';
+  ctx.fillText(shown, x + w - 18, y + 36);
+  if (Math.floor(t / 480) % 2 === 0 && chars < QUESTION.length) {
+    const mw = ctx.measureText(shown).width;
+    ctx.fillStyle = 'rgba(217,164,65,.9)';
+    ctx.fillRect(x + w - 18 - mw - 3, y + 16, 2, 24);
+  }
+  ctx.restore();
+}
+
+function drawCiteLanding(k) {
+  const b = lineBoxes[ANSWER_LINE];
+  const grow = easeOut(clamp01(k * 1.6));
+  ctx.save();
+  ctx.globalAlpha = clamp01(k * 2);
+  ctx.fillStyle = 'rgba(79,209,197,.16)';
+  ctx.fillRect(b.x - 8, b.y - 5, (b.w + 16) * grow, b.h + 6);
+  ctx.strokeStyle = 'rgba(79,209,197,.95)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(b.x - 8, b.y - 5, (b.w + 16) * grow, b.h + 6);
+  if (k > .35) {
+    ctx.globalAlpha = clamp01((k - .35) / .4);
+    ctx.font = FONT_AR(11.5);
+    ctx.direction = 'rtl'; ctx.textAlign = 'right';
+    const label = 'لائحة الإجازات · ص ١ · سطر ٢';
+    const tw = ctx.measureText(label).width + 18;
+    ctx.fillStyle = 'rgba(6,10,12,.88)';
+    roundRect(b.x + b.w + 8 - tw, b.y - 36, tw, 24, 6); ctx.fill();
+    ctx.strokeStyle = 'rgba(79,209,197,.6)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#4fd1c5';
+    ctx.fillText(label, b.x + b.w + 8 - 9, b.y - 18);
+  }
+  ctx.restore();
+}
+
+function drawAnswerCard(k) {
+  if (k <= 0) return;
+  const w = 528, x = 92, y = 600;
+  ctx.save();
+  ctx.globalAlpha = clamp01(k * 2);
+  ctx.fillStyle = 'rgba(79,209,197,.09)';
+  roundRect(x, y, w, 64, 12); ctx.fill();
+  ctx.strokeStyle = 'rgba(79,209,197,.45)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.font = FONT_AR(18); ctx.direction = 'rtl'; ctx.textAlign = 'right';
+  ctx.fillStyle = '#eaf7f4';
+  ctx.fillText(ANSWER, x + w - 18, y + 40);
+  ctx.restore();
+}
+
+function drawSummary(k) {
+  if (k <= 0) return;
+  const a = clamp01(k * 1.4);
+  ctx.save();
+  const items = [
+    ['مستندات', S.documents], ['صفحات', S.pages], ['أسطر', S.lines], ['كلمات', S.tokens],
+    ['ثقة القراءة', S.conf + '%'],
+    ['إصابة@1', (S.hit1 === null ? '—' : S.hit1 + '%')],
+    ['إجابات صحيحة', (S.answer === null ? '—' : S.answer + '%')],
+    ['امتناع سليم', (S.refused === null ? '—' : S.refused)]
+  ];
+  const bw = 122, bh = 62, gap = 10, perRow = 4;
+  items.forEach((it, i) => {
+    const row = Math.floor(i / perRow), col = i % perRow;
+    const x = GRID.x + col * (bw + gap);
+    const y = 356 + row * (bh + 12);
+    const pop = easeOut(clamp01(k * 2.2 - i * .1));
+    ctx.globalAlpha = a * pop;
+    ctx.fillStyle = 'rgba(255,255,255,.045)';
+    roundRect(x, y + (1 - pop) * 10, bw, bh, 10); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.10)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.direction = 'rtl';
+    ctx.font = FONT_MONO(21); ctx.fillStyle = '#ece7dd';
+    ctx.fillText(String(it[1]), x + bw / 2, y + 32);
+    ctx.font = FONT_AR(11.5); ctx.fillStyle = 'rgba(147,160,172,.95)';
+    ctx.fillText(it[0], x + bw / 2, y + 50);
+  });
+  if (S.delta && S.delta.summary_ar) {
+    ctx.globalAlpha = a * clamp01(k * 2 - 1);
+    ctx.font = FONT_AR(12.5); ctx.fillStyle = 'rgba(217,164,65,.95)';
+    ctx.textAlign = 'right'; ctx.direction = 'rtl';
+    ctx.fillText(S.delta.summary_ar, GRID.x + 4 * (bw + gap), 512);
+  }
+  ctx.restore();
+}
+
+/* -------------------------------------------------------------------- loop */
+let start = performance.now(), paused = false, tNow = 0, frozenAt = null;
+
+function frame(now) {
+  tNow = now - start;
+  drawFrame(tNow);
+  if (!paused && tNow < TOTAL) requestAnimationFrame(frame);
+  else if (!paused) { paused = true; setPauseLabel(); }
+}
+
+function drawFrame(t) {
+  ctx.clearRect(-200, -200, W + 400, H + 400);
+  const bg = ctx.createRadialGradient(W * .62, -80, 60, W * .62, 200, 900);
+  bg.addColorStop(0, 'rgba(217,164,65,.09)');
+  bg.addColorStop(1, 'rgba(8,10,13,0)');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  drawPage(easeOut(clamp01(t / 900)));
+  if (t < 1600) drawScanBeam(clamp01((t - 400) / 2600));
+  if (t > 1200 && t < 5600) drawOcrBoxes(clamp01((t - 1200) / 2600));
+
+  let fill = 0, matchSet = null, dim = false;
+  if (t > 4200) fill = clamp01((t - 4200) / 2200);
+  if (t > 6600) fill = 1;
+  if (t > 4200 && t < 7000) drawFlight(clamp01((t - 4200) / 2400));
+  if (t > 7400) {
+    matchSet = new Set([4, 5, 27, 28, 30, 51, 52, 74, 76]);
+    if (t > 9200) dim = true;
+  }
+  drawGrid(fill, matchSet, dim);
+
+  if (t > 6800 && t < 14600) drawQuestion(t, clamp01((t - 6800) / 1600) * (1 - clamp01((t - 14200) / 400)));
+  if (t > 10400 && t < 11800) {
+    const k = clamp01((t - 10400) / 1400);
+    ctx.save();
+    ctx.globalAlpha = (1 - k) * .9;
+    ctx.fillStyle = 'rgba(79,209,197,.8)';
+    for (let i = 0; i < 6; i++) {
+      const w = (1 - k) * (120 - i * 16);
+      ctx.fillRect(GRID.x + 40, GRID.y + 250 + i * 16, Math.max(0, w), 5);
+    }
+    ctx.restore();
+  }
+  if (t > 11400) drawCiteLanding(clamp01((t - 11400) / 1600));
+  if (t > 12600) drawAnswerCard(clamp01((t - 12600) / 900));
+  if (t > 14200) drawSummary(clamp01((t - 14200) / 1800));
+
+  let idx = 0;
+  ACTS.forEach((a, i) => { if (t >= a.t) idx = i; });
+  const a = ACTS[idx];
+  const cap = document.getElementById('caption');
+  if (cap.dataset.k !== String(idx)) {
+    cap.innerHTML = a.title + '<small>' + a.note + '</small>';
+    cap.dataset.k = String(idx);
+  }
+  tickEls.forEach((el, i) => el.classList.toggle('on', i <= idx));
+  const stageIdx = idx <= 0 ? 0 : idx <= 1 ? 1 : idx <= 2 ? 2 : idx <= 4 ? 3 : 4;
+  stages.forEach((el, i) => el.classList.toggle('on', i === stageIdx));
+}
+
+function drawStatic() {
+  drawFrame(TOTAL - 1);
+  document.getElementById('caption').innerHTML =
+    'صفحة تدخل، تُقرأ، تدخل الفهرس، سؤال، ثم إحالة على السطر' +
+    '<small>الحركة معطّلة حسب إعداد جهازك</small>';
+}
+
+function setPauseLabel() {
+  document.getElementById('pause').textContent = paused ? 'تشغيل' : 'إيقاف';
+}
+document.getElementById('replay').addEventListener('click', () => {
+  start = performance.now(); paused = false; setPauseLabel();
+  if (!REDUCED) requestAnimationFrame(frame); else drawStatic();
+});
+document.getElementById('pause').addEventListener('click', () => {
+  paused = !paused; setPauseLabel();
+  if (!paused) { start = performance.now() - tNow; requestAnimationFrame(frame); }
+});
+
+(async function boot() {
+  fit(); await loadData(); measure(); fit();
+  const frozen = new URLSearchParams(location.search).get('t');
+  if (frozen !== null) {          // ?t=13000 renders one frame, for stills and tests
+    frozenAt = Number(frozen); paused = true; setPauseLabel(); drawFrame(frozenAt); return;
+  }
+  if (REDUCED) { drawStatic(); return; }
+  requestAnimationFrame(frame);
+})();
+
+/* a resize clears the bitmap, so a still frame has to be drawn again */
+window.addEventListener('resize', () => {
+  fit(); measure();
+  if (frozenAt !== null) drawFrame(frozenAt);
+  else if (REDUCED) drawStatic();
+});
+</script>
+</body>
+</html>

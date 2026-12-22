@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورّاق — خادم المستندات العربية المحلي</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="grain"></div>
+
+<header class="top">
+  <div class="brand">
+    <div class="mark">و</div>
+    <div>
+      <h1>ورّاق</h1>
+      <p>خادم مستندات عربية محلي · بحث وإجابة بإحالات</p>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <a class="ghost" href="/showcase">العرض المرئي ↗</a>
+</header>
+
+<main class="shell">
+  <aside class="side">
+    <section class="panel">
+      <h2>إضافة مستندات</h2>
+      <div id="drop" class="drop">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5l5 5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        <p>أفلت ملفات PDF أو صورًا هنا</p>
+        <small>تُقرأ محليًا بالكامل — لا شيء يخرج من الجهاز</small>
+        <input type="file" id="file" multiple accept=".pdf,.jpg,.jpeg,.png,.tif,.tiff,.bmp,.webp" hidden>
+      </div>
+      <div id="jobs" class="jobs"></div>
+    </section>
+
+    <section class="panel grow">
+      <h2>المكتبة <span id="docCount" class="count">0</span></h2>
+      <ul id="docs" class="docs"></ul>
+      <p class="hint" id="docsEmpty">لا مستندات بعد. أفلت ملفًا أو اضغط «افحص المجلد».</p>
+      <button class="ghost wide" id="rescan">افحص مجلد corpus</button>
+    </section>
+  </aside>
+
+  <section class="work">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="ask" role="tab">اسأل</button>
+      <button class="tab" data-tab="search" role="tab">ابحث</button>
+      <span class="tabline"></span>
+    </div>
+
+    <div class="pane" id="pane-ask">
+      <form id="askForm" class="askbar">
+        <button type="submit">اسأل</button>
+        <input id="askInput" type="text" placeholder="مثال: ما مدة عقد الصيانة؟" autocomplete="off" spellcheck="false">
+      </form>
+      <div class="suggest" id="suggest"></div>
+      <div id="answer" class="answer"></div>
+    </div>
+
+    <div class="pane hidden" id="pane-search">
+      <form id="searchForm" class="askbar">
+        <button type="submit">ابحث</button>
+        <input id="searchInput" type="text" placeholder="كلمة أو عبارة، مثل: غرامة التأخير" autocomplete="off" spellcheck="false">
+      </form>
+      <div id="results" class="results"></div>
+    </div>
+  </section>
+</main>
+
+<div id="viewer" class="viewer" hidden>
+  <div class="viewer-bar">
+    <div class="viewer-title" id="viewerTitle"></div>
+    <div class="viewer-tools">
+      <button id="zoomOut" title="تصغير">−</button>
+      <span id="zoomLabel">100%</span>
+      <button id="zoomIn" title="تكبير">+</button>
+      <button id="prevPage" title="الصفحة السابقة">›</button>
+      <span id="pageLabel" class="page-label"></span>
+      <button id="nextPage" title="الصفحة التالية">‹</button>
+      <button id="closeViewer" title="إغلاق">✕</button>
+    </div>
+  </div>
+  <div class="viewer-body" id="viewerBody">
+    <div class="page-wrap" id="pageWrap">
+      <img id="pageImg" alt="صفحة المستند">
+      <div class="overlay" id="overlay"></div>
+    </div>
+    <div class="viewer-side" id="viewerSide"></div>
+  </div>
+</div>
+
+<footer class="foot">
+  <span id="footStats"></span>
+  <span>كل الأرقام في هذه الواجهة مقروءة من الفهرس المحلي مباشرة.</span>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

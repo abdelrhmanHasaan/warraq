@@ -1,0 +1,81 @@
+{
+ "documents": [
+  {
+   "id": "mizaniya-2026",
+   "title": "تقرير الميزانية السنوية لعام ٢٠٢٦",
+   "kind": "scanned",
+   "file": "corpus/pdf/mizaniya-2026.pdf",
+   "pages": 2
+  },
+  {
+   "id": "aqd-siyana",
+   "title": "عقد صيانة معدات دورية",
+   "kind": "native",
+   "file": "corpus/pdf/aqd-siyana.pdf",
+   "pages": 2
+  },
+  {
+   "id": "laiha-ijazat",
+   "title": "لائحة الإجازات ومواعيد العمل",
+   "kind": "scanned",
+   "file": "corpus/pdf/laiha-ijazat.pdf",
+   "pages": 2
+  },
+  {
+   "id": "mahdar-ijtima",
+   "title": "محضر اجتماع لجنة المشتريات",
+   "kind": "scanned",
+   "file": "corpus/pdf/mahdar-ijtima.pdf",
+   "pages": 1
+  },
+  {
+   "id": "takrir-tibbi",
+   "title": "تقرير طبي",
+   "kind": "photo_rotated",
+   "file": "corpus/photo/takrir-tibbi.jpg",
+   "pages": 1
+  },
+  {
+   "id": "makhzoon-giza",
+   "title": "كشف جرد المخزون — مخزن الجيزة",
+   "kind": "native_chrome",
+   "file": "corpus/pdf/makhzoon-giza.pdf",
+   "pages": 1
+  },
+  {
+   "id": "khatab-rasmi",
+   "title": "خطاب إلى إدارة الشؤون الهندسية",
+   "kind": "scanned",
+   "file": "corpus/pdf/khatab-rasmi.pdf",
+   "pages": 1
+  },
+  {
+   "id": "qasida",
+   "title": "مقتطف شعري مشكَّل",
+   "kind": "scanned",
+   "file": "corpus/pdf/qasida.pdf",
+   "pages": 1
+  },
+  {
+   "id": "namudhaj-baladi",
+   "title": "نموذج طلب ترخيص إعلان",
+   "kind": "photo_exif",
+   "file": "corpus/photo/namudhaj-baladi.jpg",
+   "pages": 1
+  },
+  {
+   "id": "fatura-1042",
+   "title": "فاتورة مبيعات رقم ١٠٤٢",
+   "kind": "scanned",
+   "file": "corpus/pdf/fatura-1042.pdf",
+   "pages": 1
+  },
+  {
+   "id": "ijaza-mahzuma",
+   "title": "ملف تالف (اختبار)",
+   "kind": "corrupt",
+   "file": "corpus/pdf/ijaza-mahzuma.pdf",
+   "pages": 0
+  }
+ ]
+}

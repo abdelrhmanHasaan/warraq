@@ -1,0 +1,11 @@
+{
+ "pages": 200,
+ "lines": 1179,
+ "words": 11786,
+ "seconds": 519.1,
+ "ms_per_page_median": 2779,
+ "ms_per_page_p95": 3578,
+ "mean_conf": 82.3,
+ "pages_below_60_conf": 19,
+ "notes": []
+}
